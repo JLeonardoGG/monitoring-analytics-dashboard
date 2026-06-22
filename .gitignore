@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/*.sqlite
+data/uploads/
+outputs/app_exports/
+outputs/
+.codex_spreadsheet_work/
+launcher/Monitoreo Dashboard.app/
+launcher/icon_work/
+DASHBOARD_BASICO1.xlsx
+Screenshot*.png
+.DS_Store
+npm-debug.log*
+__pycache__/
+*.pyc
+*.log

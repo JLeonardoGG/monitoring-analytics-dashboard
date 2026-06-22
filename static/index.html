@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Monitoreo | Productividad y Deserción</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">M</div>
+          <div>
+            <strong>Monitoreo</strong>
+            <span>Base operativa</span>
+          </div>
+        </div>
+
+        <section class="panel upload-panel">
+          <div class="panel-title">
+            <span>Carga de datos</span>
+            <small id="rowCount">0 filas</small>
+          </div>
+          <label class="file-drop" for="fileInput">
+            <input id="fileInput" type="file" accept=".xlsx,.xls" />
+            <span>Subir Excel</span>
+            <small>Hojas 2026-1/2026-2 o tabla bd</small>
+          </label>
+          <div id="previewBox" class="preview-box is-empty">Sin archivo en vista previa.</div>
+        </section>
+
+        <section class="panel filters-panel">
+          <div class="panel-title">Filtros</div>
+          <label>Periodo principal<select id="period"></select></label>
+          <div class="split">
+            <label>Desde<select id="periodFrom"></select></label>
+            <label>Hasta<select id="periodTo"></select></label>
+          </div>
+          <label>Turno<select id="turno"></select></label>
+          <label>Estado<select id="estado"></select></label>
+          <label>Cargo<select id="cargo"></select></label>
+          <div class="split">
+            <label>Periodo A<select id="periodA"></select></label>
+            <label>Periodo B<select id="periodB"></select></label>
+          </div>
+          <button id="exportBtn" class="primary-button">Generar dashboard Excel</button>
+        </section>
+
+        <section class="panel insight-panel">
+          <div class="panel-title">Lectura rápida</div>
+          <div id="insights" class="insights"></div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Productividad y deserción</p>
+            <h1>Dashboard operativo de monitoristas</h1>
+          </div>
+          <div class="status-pill" id="healthStatus">Conectando...</div>
+        </header>
+
+        <nav class="tabs" id="tabs">
+          <button data-tab="resumen" class="active">Resumen</button>
+          <button data-tab="alertas">Alertas</button>
+          <button data-tab="comparativo">Comparativo</button>
+          <button data-tab="desercion">Deserción</button>
+          <button data-tab="productividad">Productividad</button>
+          <button data-tab="analistas">Analistas</button>
+          <button data-tab="calidad">Calidad</button>
+        </nav>
+
+        <section id="kpiGrid" class="kpi-grid"></section>
+
+        <section id="tab-resumen" class="tab-view active">
+          <div class="chart-grid">
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Top analistas por seguimientos</h2>
+                <span>ranking filtrado</span>
+              </div>
+              <div id="barTop" class="chart"></div>
+            </article>
+            <article class="chart-card">
+              <div class="card-head">
+                <h2>Activo vs. retirado</h2>
+                <span>dotación</span>
+              </div>
+              <div id="donutStatus" class="chart donut-slot"></div>
+            </article>
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Tendencia trimestral</h2>
+                <span>seguimientos, incidencias y productividad</span>
+              </div>
+              <div id="trendChart" class="chart"></div>
+            </article>
+            <article class="chart-card">
+              <div class="card-head">
+                <h2>Turno x periodo</h2>
+                <span>productividad/hora</span>
+              </div>
+              <div id="heatmap" class="heatmap"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-alertas" class="tab-view">
+          <div class="chart-grid">
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Semáforos operativos</h2>
+                <span>metas aplicadas al filtro</span>
+              </div>
+              <div id="alertsList" class="alert-list"></div>
+            </article>
+            <article class="chart-card">
+              <div class="card-head">
+                <h2>Metas vigentes</h2>
+                <span>umbrales</span>
+              </div>
+              <div id="settingsSummary" class="settings-summary"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-comparativo" class="tab-view">
+          <div class="chart-grid">
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Comparativo A/B</h2>
+                <span>delta entre periodos seleccionados</span>
+              </div>
+              <div id="comparisonBars" class="chart"></div>
+            </article>
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Tabla comparativa</h2>
+                <span>valores auditables</span>
+              </div>
+              <div id="comparisonTable" class="table-wrap"></div>
+            </article>
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Movimientos por analista</h2>
+                <span>delta A/B</span>
+              </div>
+              <div id="analystDeltaTable" class="table-wrap"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-desercion" class="tab-view">
+          <div class="chart-grid">
+            <article class="chart-card">
+              <div class="card-head">
+                <h2>Composición de estado</h2>
+                <span>personas únicas</span>
+              </div>
+              <div id="donutStatus2" class="chart donut-slot"></div>
+            </article>
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Deserción por trimestre</h2>
+                <span>retirados / históricos</span>
+              </div>
+              <div id="desercionTrend" class="chart"></div>
+            </article>
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Impacto de retirados</h2>
+                <span>participación en operación</span>
+              </div>
+              <div id="retiredImpact" class="impact-grid"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-productividad" class="tab-view">
+          <div class="chart-grid">
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Efectividad vs. productividad</h2>
+                <span>cada punto es un analista</span>
+              </div>
+              <div id="scatterChart" class="chart"></div>
+            </article>
+            <article class="chart-card wide">
+              <div class="card-head">
+                <h2>Productividad por periodo</h2>
+                <span>seguimientos por hora conectada</span>
+              </div>
+              <div id="productivityTrend" class="chart"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-analistas" class="tab-view">
+          <article class="chart-card analyst-detail-card">
+            <div class="card-head">
+              <h2>Detalle por analista</h2>
+              <label class="inline-control">Analista<select id="analystSelect"></select></label>
+            </div>
+            <div id="analystDetail" class="detail-grid"></div>
+            <div id="analystTrend" class="chart compact-chart"></div>
+            <div id="analystPeriodTable" class="table-wrap"></div>
+          </article>
+          <article class="chart-card">
+            <div class="card-head">
+              <h2>Ranking de analistas</h2>
+              <span>seguimientos, efectividad, horas y pausas</span>
+            </div>
+            <div id="analystTable" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <section id="tab-calidad" class="tab-view">
+          <article class="chart-card">
+            <div class="card-head">
+              <h2>Metas operativas</h2>
+              <span>semáforos</span>
+            </div>
+            <div class="settings-grid">
+              <label>Mín. productividad/hora<input id="targetProductivity" type="number" step="0.1" /></label>
+              <label>Mín. efectividad %<input id="targetEffectiveness" type="number" step="0.1" /></label>
+              <label>Máx. deserción %<input id="targetDesertion" type="number" step="0.1" /></label>
+              <label>Máx. pausa %<input id="targetPauseShare" type="number" step="0.1" /></label>
+              <label>Mín. calls/hora<input id="targetCallsHour" type="number" step="0.1" /></label>
+              <button id="saveSettings" class="primary-button settings-save">Guardar metas</button>
+            </div>
+          </article>
+          <div class="quality-grid" id="qualityGrid"></div>
+          <article class="chart-card">
+            <div class="card-head">
+              <h2>Periodos cargados</h2>
+              <span>base histórica única</span>
+            </div>
+            <div id="periodTable" class="table-wrap"></div>
+          </article>
+          <article class="chart-card">
+            <div class="card-head">
+              <h2>Últimas cargas</h2>
+              <span>histórico local</span>
+            </div>
+            <div id="loadsTable" class="table-wrap"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
